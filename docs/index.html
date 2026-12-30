@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solieum-Proof-SDK · Live Testnet RPC Benchmark &amp; Friction Report</title>
+  <style>
+    :root { --bg:#060913; --card:#0d1629; --border:#1f3255; --emerald:#10b981; --cyan:#06b6d4; --rose:#f43f5e; --amber:#f59e0b; --text:#e2e8f0; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 85% 0%,#0f2942,var(--bg) 55%); color:var(--text); padding:24px; line-height:1.55; }
+    .wrap { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+    header { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:center; }
+    .badge { display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(16,185,129,.15); border:1px solid var(--emerald); color:#34d399; font-size:12px; font-weight:700; margin-bottom:8px; }
+    h1 { font-size:28px; }
+    p.sub { color:var(--muted); margin-top:4px; }
+    .btns a { display:inline-flex; padding:10px 16px; border-radius:10px; border:1px solid var(--border); background:#162440; color:#fff; text-decoration:none; font-weight:600; font-size:13px; }
+    .btns a.primary { background:linear-gradient(135deg,#059669,#0284c7); border-color:#34d399; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .kpi .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .kpi .val { font-size:28px; font-weight:800; margin-top:4px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    h2 { font-size:17px; color:#38bdf8; margin-bottom:12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid #1a2a47; }
+    th { color:var(--muted); }
+    .ok { color:#34d399; font-weight:700; }
+    .err { color:#fb7185; font-weight:700; }
+    .warn { color:#fbbf24; font-weight:700; }
+    video { width:100%; border-radius:12px; border:1px solid var(--border); background:#000; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="badge">DoraHacks · Solieum Solana Layer-2 Testnet Delta (Chain ID 6666)</div>
+        <h1>Solieum-Proof-SDK &amp; Friction Report</h1>
+        <p class="sub">@solana/web3.js L2 Compatibility Wrapper · Solve/Cradle Merkle Anchor · Live 48-Probe RPC Benchmark</p>
+      </div>
+      <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="primary" href="https://github.com/Lucas-FManager/solieum-proof-sdk" target="_blank">GitHub Repo ↗</a>
+        <a href="https://github.com/Lucas-FManager/solieum-proof-sdk/blob/main/DEVELOPER_FRICTION_REPORT.md" target="_blank">Friction Report</a>
+      </div>
+    </header>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">RPC Methods Working</div><div class="val ok">12 / 16</div><div style="font-size:12px;color:var(--muted);">+ getSignatureStatuses reachable</div></div>
+      <div class="kpi"><div class="lbl">Undocumented 403 Block</div><div class="val err">getEpochInfo</div><div style="font-size:12px;color:var(--muted);">+ getTransaction &amp; getBlock</div></div>
+      <div class="kpi"><div class="lbl">Finality Slot Delta</div><div class="val warn">110 slots</div><div style="font-size:12px;color:var(--muted);">processed 1302 vs finalized 1192</div></div>
+      <div class="kpi"><div class="lbl">APAC p50 Latency</div><div class="val" style="color:#38bdf8;">1.11–1.36s</div><div style="font-size:12px;color:var(--muted);">48 live read-only probes</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Demo Walkthrough Video (45s)</h2>
+      <video controls poster="./cover.png"><source src="./solieum_demo.mp4" type="video/mp4" /></video>
+    </div>
+
+    <div class="card">
+      <h2>Live 16-Method RPC Benchmark Matrix (2026-12-30T10:29:26Z)</h2>
+      <table>
+        <thead><tr><th>Method</th><th>Status</th><th>p50 (ms)</th><th>p95 (ms)</th><th>Observed Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><code>getHealth</code></td><td class="ok">OPEN</td><td>1318.23</td><td>1534.67</td><td>"ok"</td></tr>
+          <tr><td><code>getVersion</code></td><td class="ok">OPEN</td><td>1157.48</td><td>1315.70</td><td>solana-core 1.18.26 / solieum-node 0.1.0</td></tr>
+          <tr><td><code>getSlot(processed / confirmed)</code></td><td class="ok">OPEN</td><td>1125–1157</td><td>1319–1336</td><td>Slot 1302</td></tr>
+          <tr><td><code>getSlot(finalized)</code></td><td class="warn">LAGS -110</td><td>1109.34</td><td>1190.68</td><td>Slot 1192 (110 slots behind processed!)</td></tr>
+          <tr><td><code>getEpochInfo</code></td><td class="err">HTTP 403</td><td>1325.52</td><td>1328.28</td><td>Undocumented Forbidden block at gateway</td></tr>
+          <tr><td><code>getLatestBlockhash(processed)</code></td><td class="ok">OPEN</td><td>1326.99</td><td>1329.52</td><td>Valid blockhash at slot 1302</td></tr>
+          <tr><td><code>getBalance(processed / confirmed)</code></td><td class="ok">OPEN</td><td>1336–1338</td><td>1344–1354</td><td>0 lamports at slot 1302</td></tr>
+          <tr><td><code>getAccountInfo(processed)</code></td><td class="ok">OPEN</td><td>1342.04</td><td>1603.04</td><td>null account state at slot 1302</td></tr>
+          <tr><td><code>getMinimumBalanceForRentExemption</code></td><td class="ok">OPEN</td><td>1139.16</td><td>1327.02</td><td>1,781,760 lamports (128 bytes)</td></tr>
+          <tr><td><code>getRecentPrioritizationFees</code></td><td class="ok">OPEN</td><td>1364.46</td><td>1377.06</td><td>0 microlamports</td></tr>
+          <tr><td><code>getSignatureStatuses(history)</code></td><td class="ok">REACHABLE</td><td>1127.39</td><td>1348.90</td><td>-32602 invalid dummy sig (enabled!)</td></tr>
+          <tr><td><code>getTransaction</code></td><td class="err">HTTP 403</td><td>1129.22</td><td>1360.93</td><td>Blocked by gateway; polyfilled in SDK</td></tr>
+          <tr><td><code>getBlock</code></td><td class="err">HTTP 403</td><td>1133.75</td><td>1352.54</td><td>Blocked by gateway; Explorer fallback</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

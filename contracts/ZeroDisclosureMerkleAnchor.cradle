@@ -1,0 +1,80 @@
+// Solve · Cradle Cross-Chain Contract (CradleScript)
+// ZeroDisclosureMerkleAnchor.cradle
+// Target: Solieum Solana Layer-2 Testnet Delta (Chain ID 6666) via https://cradle.solvelang.com/
+// USVE Safety Properties:
+//   - Explicit authority signer validation (no unauthorized root overwrites)
+//   - Monotonic checked sequence counter (overflow-safe, anti-replay)
+//   - Fail-closed circuit breaker flag (halts anchoring immediately on risk trigger)
+//   - Zero external untrusted CPI calls (zero reentrancy surface)
+
+contract ZeroDisclosureMerkleAnchor {
+    state {
+        authority: Address;
+        latest_root: Bytes32;
+        latest_sequence: u64;
+        engine_mask: u32;
+        circuit_breaker_tripped: bool;
+    }
+
+    event AnchorCommitted(
+        sequence: u64,
+        merkle_root: Bytes32,
+        engine_mask: u32,
+        committed_at_slot: u64
+    );
+
+    event CircuitBreakerToggled(
+        tripped: bool,
+        reason_code: u16
+    );
+
+    init(initial_authority: Address) {
+        require(initial_authority != Address.zero(), "INVALID_AUTHORITY");
+        self.authority = initial_authority;
+        self.latest_root = Bytes32.zero();
+        self.latest_sequence = 0;
+        self.engine_mask = 0;
+        self.circuit_breaker_tripped = false;
+    }
+
+    public fn commit_oos_root(
+        caller: Signer,
+        new_root: Bytes32,
+        next_sequence: u64,
+        engine_mask: u32
+    ) {
+        require(caller.address == self.authority, "UNAUTHORIZED_SIGNER");
+        require(!self.circuit_breaker_tripped, "CIRCUIT_BREAKER_ACTIVE");
+        require(new_root != Bytes32.zero(), "EMPTY_MERKLE_ROOT");
+
+        let expected_seq: u64 = self.latest_sequence.checked_add(1);
+        require(next_sequence == expected_seq, "NON_MONOTONIC_SEQUENCE");
+
+        self.latest_root = new_root;
+        self.latest_sequence = expected_seq;
+        self.engine_mask = engine_mask;
+
+        emit AnchorCommitted(
+            expected_seq,
+            new_root,
+            engine_mask,
+            runtime.slot()
+        );
+    }
+
+    public fn set_circuit_breaker(caller: Signer, tripped: bool, reason_code: u16) {
+        require(caller.address == self.authority, "UNAUTHORIZED_SIGNER");
+        self.circuit_breaker_tripped = tripped;
+        emit CircuitBreakerToggled(tripped, reason_code);
+    }
+
+    public view fn get_state() -> (Address, Bytes32, u64, u32, bool) {
+        return (
+            self.authority,
+            self.latest_root,
+            self.latest_sequence,
+            self.engine_mask,
+            self.circuit_breaker_tripped
+        );
+    }
+}
